@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Ghost4Host</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="card">
+
+<h2>Ghost4Host</h2>
+
+<!-- LOGIN -->
+<div id="loginBox">
+<input type="text" id="username" placeholder="Username">
+<input type="password" id="password" placeholder="Password">
+<button onclick="login()">Login</button>
+</div>
+
+<!-- PANEL -->
+<div id="panel" style="display:none;">
+<input type="text" id="token" placeholder="Bot Token">
+<input type="text" id="activity" placeholder="Activity Text">
+
+<select id="statusSelect">
+<option value="online">Online</option>
+<option value="idle">Idle</option>
+<option value="dnd">Do Not Disturb</option>
+</select>
+
+<button onclick="startBot()">Start</button>
+<button onclick="stopBot()">Stop</button>
+
+<p id="statusText">Status: Offline</p>
+</div>
+
+</div>
+
+<script>
+async function login() {
+    const usernameInput = document.getElementById("username").value;
+    const passwordInput = document.getElementById("password").value;
+
+    const res = await fetch("/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            username: usernameInput,
+            password: passwordInput
+        })
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("panel").style.display = "block";
+    } else {
+        alert("Wrong Login");
+    }
+}
+
+async function startBot() {
+    const tokenInput = document.getElementById("token").value;
+    const activityInput = document.getElementById("activity").value;
+    const statusInput = document.getElementById("statusSelect").value;
+
+    const res = await fetch("/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            token: tokenInput,
+            activity: activityInput,
+            status: statusInput
+        })
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+        document.getElementById("statusText").innerText = "Status: Online";
+    } else {
+        alert("Invalid Token");
+    }
+}
+
+async function stopBot() {
+    await fetch("/stop", { method: "POST" });
+    document.getElementById("statusText").innerText = "Status: Offline";
+}
+</script>
+
+</body>
+</html>
